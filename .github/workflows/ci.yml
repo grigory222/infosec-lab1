@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest -q --junitxml=reports/pytest.xml
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests
+          path: reports/pytest.xml
+          if-no-files-found: warn
+
+  sast:
+    name: SAST (Bandit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Create report directory
+        run: mkdir -p reports
+      - name: Bandit JSON report
+        run: python -m bandit -r secure_api app.py scripts -f json -o reports/bandit.json
+      - name: Bandit HTML report
+        if: always()
+        run: python -m bandit -r secure_api app.py scripts -f html -o reports/bandit.html
+      - name: Upload SAST reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sast
+          path: reports/bandit.*
+          if-no-files-found: warn
+
+  sca:
+    name: SCA (Snyk and pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Create report directory
+        run: mkdir -p reports
+      - name: Audit dependencies with PyPI advisories
+        run: python -m pip_audit -r requirements-dev.txt --strict --format json --output reports/pip-audit.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Snyk CLI
+        run: npm install --global snyk@1.1309.0
+      - name: Scan dependencies with Snyk
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "::error::Add the SNYK_TOKEN repository secret to run the SCA required by the assignment."
+            exit 1
+          fi
+          snyk test --file=requirements-dev.txt --package-manager=pip --command=python --severity-threshold=high --json-file-output=reports/snyk.json
+      - name: Upload SCA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sca
+          path: |
+            reports/pip-audit.json
+            reports/snyk.json
+          if-no-files-found: warn
+
+  package:
+    name: Package source
+    needs: [tests, sast, sca]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload application source
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-source
+          include-hidden-files: true
+          if-no-files-found: error
+          path: |
+            app.py
+            secure_api/
+            scripts/
+            tests/
+            requirements.txt
+            requirements-dev.txt
+            pytest.ini
+            README.md
+            .env.example
