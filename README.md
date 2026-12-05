@@ -52,4 +52,10 @@ curl http://127.0.0.1:8080/api/notes \
 
 [Успешный запуск CI](https://github.com/grigory222/infosec-lab1/actions/runs/47533571304).
 
-Скриншоты отчётов Bandit и Snyk из GitHub Actions будут добавлены после их выгрузки.
+### Bandit (SAST)
+
+![Отчёт Bandit из GitHub Actions](docs/screenshots/bandit.png)
+
+### Snyk (SCA)
+
+![Отчёт Snyk из GitHub Actions](docs/screenshots/snyk.png)
