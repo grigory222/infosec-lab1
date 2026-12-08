@@ -44,7 +44,7 @@ def initialize_database():
 
 def find_user_by_username(username):
     return get_db().execute(
-        "SELECT id, username, password_hash FROM users WHERE username = ?", (username,)
+        f"SELECT id, username, password_hash FROM users WHERE username = '{username}'"
     ).fetchone()
 
 
