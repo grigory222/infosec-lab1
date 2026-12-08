@@ -104,27 +104,3 @@ jobs:
             reports/pip-audit.json
             reports/snyk.json
           if-no-files-found: warn
-
-  package:
-    name: Package source
-    needs: [tests, sast, sca]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-      - name: Upload application source
-        uses: actions/upload-artifact@v6
-        with:
-          name: application-source
-          include-hidden-files: true
-          if-no-files-found: error
-          path: |
-            app.py
-            secure_api/
-            scripts/
-            tests/
-            requirements.txt
-            requirements-dev.txt
-            pytest.ini
-            README.md
-            .env.example

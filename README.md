@@ -2,6 +2,26 @@
 
 API личных заметок на Python 3.12, Flask и SQLite.
 
+## Запуск
+
+Команды выполняются из корня проекта. При первой настройке:
+
+~~~bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/init_env.py
+~~~
+
+Обычный запуск:
+
+~~~bash
+source .venv/bin/activate
+python app.py
+~~~
+
+Сервер: http://127.0.0.1:8080. Остановка — Ctrl+C.
+
 ## API
 
 Адрес: http://127.0.0.1:8080. Тела запросов и ответов — JSON.
@@ -50,7 +70,7 @@ curl http://127.0.0.1:8080/api/notes \
 
 [GitHub Actions](.github/workflows/ci.yml): Bandit (SAST), Snyk и pip-audit (SCA), запуск при push и pull request.
 
-[Успешный запуск CI](https://github.com/grigory222/infosec-lab1/actions/runs/47533571304).
+[Успешный запуск CI](https://github.com/grigory222/infosec-lab1/actions/runs/47538849705).
 
 ### Bandit (SAST)
 
