@@ -79,8 +79,6 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Create report directory
         run: mkdir -p reports
-      - name: Audit dependencies with PyPI advisories
-        run: python -m pip_audit -r requirements-dev.txt --strict --format json --output reports/pip-audit.json
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -94,7 +92,10 @@ jobs:
             echo "::error::Add the SNYK_TOKEN repository secret to run the SCA required by the assignment."
             exit 1
           fi
-          snyk test --file=requirements-dev.txt --package-manager=pip --command=python --severity-threshold=high --json-file-output=reports/snyk.json
+          snyk test --file=requirements-dev.txt --package-manager=pip --command=python --severity-threshold=medium --json-file-output=reports/snyk.json
+      - name: Audit dependencies with PyPI advisories
+        if: ${{ !cancelled() }}
+        run: python -m pip_audit -r requirements-dev.txt --strict --format json --output reports/pip-audit.json
       - name: Upload SCA reports
         if: always()
         uses: actions/upload-artifact@v6
