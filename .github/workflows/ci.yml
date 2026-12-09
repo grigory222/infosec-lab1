@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Set default Git branch
+        run: git config --global init.defaultBranch main
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
@@ -41,6 +43,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Set default Git branch
+        run: git config --global init.defaultBranch main
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
@@ -69,6 +73,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Set default Git branch
+        run: git config --global init.defaultBranch main
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
         with:
